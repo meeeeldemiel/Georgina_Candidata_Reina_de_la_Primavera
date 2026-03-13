@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa Reina de la Primavera</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+margin:0;
+background:linear-gradient(180deg,#f3e8ff,#ffffff);
+text-align:center;
+}
+
+header{
+background:#a874ff;
+color:white;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:20px;
+margin-top:30px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+button{
+background:#a874ff;
+border:none;
+color:white;
+padding:15px 25px;
+border-radius:30px;
+font-size:18px;
+cursor:pointer;
+margin:10px;
+}
+
+button:hover{
+background:#8d5cff;
+}
+
+.ticket{
+margin-top:25px;
+padding:25px;
+border:3px dashed #a874ff;
+border-radius:15px;
+background:#fff0ff;
+}
+
+.flores{
+font-size:30px;
+}
+
+.counter{
+font-size:20px;
+margin:20px;
+color:#5a2ca0;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>🌸 Reina de la Primavera 🌸</h1>
+<p>Apoya a Gina 💜</p>
+</header>
+
+<div class="container">
+
+<div class="flores">🌺🌸🌷🌼🌸🌺</div>
+
+<h2>Compra tu boleto</h2>
+
+<p>
+Evento escolar<br>
+📅 20 de marzo
+</p>
+
+<p>🎟 Precio del boleto: <b>$5 pesos</b></p>
+
+<div class="counter">
+Boletos disponibles: <span id="disponibles"></span>
+</div>
+
+<button onclick="comprarBoleto()">Comprar boleto 🎟</button>
+
+<button onclick="compartir()">Compartir rifa</button>
+
+<div id="ticket"></div>
+
+</div>
+
+<script>
+
+const TOTAL_BOLETOS = 50000;
+
+let vendidos = JSON.parse(localStorage.getItem("boletosVendidos")) || [];
+
+actualizar();
+
+function actualizar(){
+document.getElementById("disponibles").innerText = TOTAL_BOLETOS - vendidos.length;
+}
+
+function generarNumero(){
+let numero;
+do{
+numero = Math.floor(Math.random()*TOTAL_BOLETOS)+1;
+}while(vendidos.includes(numero));
+return numero;
+}
+
+function comprarBoleto(){
+if(vendidos.length >= TOTAL_BOLETOS){
+alert("Boletos agotados");
+return;
+}
+
+let numero = generarNumero();
+
+vendidos.push(numero);
+
+localStorage.setItem("boletosVendidos",JSON.stringify(vendidos));
+
+mostrarTicket(numero);
+
+actualizar();
+}
+
+function mostrarTicket(numero){
+
+document.getElementById("ticket").innerHTML = `
+<div class="ticket">
+
+<h2>🎟 BOLETO OFICIAL</h2>
+
+<p>Rifa Reina de la Primavera</p>
+
+<h1>#${numero}</h1>
+
+<p>Participante: __________________</p>
+
+<p>Fecha del evento: 20 de marzo</p>
+
+<hr>
+
+<h3>Pago por transferencia</h3>
+
+<p>💳 4152 3141 9658 5239</p>
+
+<p>Melissa Castañeda Reyes</p>
+
+<button onclick="descargar(${numero})">
+Descargar boleto
+</button>
+
+</div>
+`;
+}
+
+function descargar(numero){
+
+let contenido = `
+BOLETO RIFA PRIMAVERA
+
+Numero de boleto: ${numero}
+
+Transferencia:
+4152 3141 9658 5239
+Melissa Castañeda Reyes
+`;
+
+let blob = new Blob([contenido],{type:"text/plain"});
+
+let link = document.createElement("a");
+
+link.href = URL.createObjectURL(blob);
+
+link.download = "boleto_"+numero+".txt";
+
+link.click();
+}
+
+function compartir(){
+
+if(navigator.share){
+
+navigator.share({
+title:"Rifa Reina de la Primavera",
+text:"Compra tu boleto aquí",
+url:window.location.href
+});
+
+}else{
+
+navigator.clipboard.writeText(window.location.href);
+
+alert("Link copiado para compartir");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
